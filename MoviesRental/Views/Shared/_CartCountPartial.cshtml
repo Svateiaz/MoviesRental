@@ -1,0 +1,16 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<MoviesRental.Models.User> UserManager
+@inject MovieRental.Data.MovieRentalDbContext DbContext
+
+@{
+    int count = 0;
+    if (User.Identity.IsAuthenticated)
+    {
+        var userId = UserManager.GetUserId(User);
+        count = DbContext.Cart.Where(c => c.UserId == userId).Sum(c => c.Quantity);
+    }
+}
+
+<span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+    @count
+</span>

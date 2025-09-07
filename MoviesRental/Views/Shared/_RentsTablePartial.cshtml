@@ -1,0 +1,46 @@
+﻿@model IEnumerable<MoviesRental.Models.Rental>
+
+<table class="table table-striped table-hover shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Rental Id</th>
+            <th>Movie</th>
+            <th>User</th>
+            <th>Rented On</th>
+            <th>Due Date</th>
+            <th>Returned On</th>
+            <th>Status</th>
+            <th>Total Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.Id</td>
+                <td>@r.Movie.Title</td>
+                <td>@r.User.UserName</td>
+                <td>@r.RentDate:g</td>
+                <td>@r.DueDate:g</td>
+                <td>@(r.ReturnedDate.HasValue ? r.ReturnedDate.Value.ToString("g") : "-")</td>
+                <td>@r.Status</td>
+                <td>@(r.RentalPrice.HasValue ? r.RentalPrice.Value.ToString("C") : "-")</td>
+                <td>
+                    @if (r.Status != "Returned")
+                    {
+                        <form method="post" asp-controller="Admin" asp-action="MarkAsReturned" style="display:inline">
+                            <input type="hidden" name="rentalId" value="@r.Id" />
+                            <button type="submit" class="btn btn-sm btn-success mb-1">Mark as Returned</button>
+                        </form>
+                    }
+                    <a asp-controller="Admin" asp-action="EditRental" asp-route-id="@r.Id" class="btn btn-sm btn-primary mb-1">Edit</a>
+                    <form method="post" asp-controller="Admin" asp-action="DeleteRental" style="display:inline" onsubmit="return confirm('Are you sure you want to delete this rental?');">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger mb-1">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

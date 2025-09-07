@@ -1,0 +1,113 @@
+﻿@model MoviesRental.Models.Movie
+
+@{
+    var allGenres = (List<MoviesRental.Models.Genre>)ViewData["AllGenres"];
+    var allRatings = (List<MoviesRental.Models.Rating>)ViewData["AllRatings"];
+    var toastMessage = TempData["ToastMessage"] as string;
+    var toastType = TempData["ToastType"] as string ?? "info";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Add New Movie</h2>
+
+    @* Toast Notification *@
+    @if (!string.IsNullOrEmpty(toastMessage))
+    {
+        <div class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1080;">
+            <div class="toast align-items-center text-bg-@toastType border-0 show" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        @toastMessage
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <form asp-action="AddMovie" asp-controller="Admin" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" required />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Rating</label>
+                <select name="RatingId" class="form-select" required>
+                    <option value="" selected disabled>Select rating</option>
+                    @foreach (var r in allRatings)
+                    {
+                        <option value="@r.Id">@r.RatingName</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" required></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="ReleaseDate" class="form-label"></label>
+                <input asp-for="ReleaseDate" type="date" class="form-control" required />
+                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AvailableCopies" class="form-label"></label>
+                <input asp-for="AvailableCopies" type="number" min="1" class="form-control" required />
+                <span asp-validation-for="AvailableCopies" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PricePerDay" class="form-label"></label>
+                <input asp-for="PricePerDay" type="number" step="0.01" min="0.01" class="form-control" required />
+                <span asp-validation-for="PricePerDay" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Genres</label>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var g in allGenres)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="selectedGenres" value="@g.Id" id="genre_@g.Id" />
+                        <label class="form-check-label" for="genre_@g.Id">@g.GenreName</label>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Poster Upload</label>
+            <input type="file" name="posterFile" class="form-control" accept="image/*" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Trailer Upload</label>
+            <input type="file" name="trailerFile" class="form-control" accept="video/*" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Movie</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toastElList = [].slice.call(document.querySelectorAll('.toast'))
+            toastElList.forEach(function (toastEl) {
+                const toast = new bootstrap.Toast(toastEl)
+                toast.show()
+            });
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

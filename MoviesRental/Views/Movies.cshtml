@@ -1,0 +1,125 @@
+﻿@model IEnumerable<MoviesRental.Models.Movie>
+@{
+    var allGenres = (List<MoviesRental.Models.Genre>)ViewData["AllGenres"];
+    var allRatings = (List<MoviesRental.Models.Rating>)ViewData["AllRatings"];
+}
+
+<h2>All Movies</h2>
+
+<div class="mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="searchBox">Title</label>
+            <input type="text" id="searchBox" placeholder="Title" onkeyup="filterMovies()" class="form-control" />
+        </div>
+
+        <div class="col-md-4 dropdown-multiselect">
+            <label>Genres</label>
+            <div id="genreChips" class="chips-container"></div>
+            <select id="genreSelect" onchange="filter('genre')" class="form-select">
+                <option value="">Genre</option>
+                @foreach (var g in allGenres)
+                {
+                    <option value="@g.Id">@g.GenreName</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 dropdown-multiselect">
+            <label>Ratings</label>
+            <div id="ratingChips" class="chips-container"></div>
+            <select id="ratingSelect" onchange="filter('rating')" class="form-select">
+                <option value="">Rating</option>
+                @foreach (var r in allRatings)
+                {
+                    <option value="@r.Id">@r.RatingName</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+
+<div id="moviesContainer">
+    @await Html.PartialAsync("_MoviesPartial", Model)
+</div>
+
+<style>
+    .chips-container {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 5px;
+    }
+
+    .chip {
+        display: flex;
+        align-items: center;
+        background: #e0e0e0;
+        border-radius: 15px;
+        padding: 4px 10px;
+        margin: 2px;
+    }
+
+    .chip span {
+            margin-left: 6px;
+            cursor: pointer;
+            font-weight: bold;
+    }
+</style>
+
+<script>
+    const selectedGenres = new Map();
+    const selectedRatings = new Map();
+
+    function filter(type) {
+        const select = document.getElementById(type + "Select");
+        const chipsContainer = document.getElementById(type + "Chips");
+        const value = select.value;
+        const text = select.options[select.selectedIndex].text;
+
+        if (!value) return;
+        if ((type === "genre" && selectedGenres.has(value)) || (type === "rating" && selectedRatings.has(value))) return;
+
+        const chip = document.createElement("div");
+        chip.classList.add("chip");
+        chip.textContent = text;
+
+        const remove = document.createElement("span");
+        remove.textContent = "×";
+        remove.onclick = () => {
+            chip.remove();
+            if (type === "genre") {
+                selectedGenres.delete(value);
+            } else {
+                selectedRatings.delete(value);
+            }
+            filterMovies();
+        };
+
+        chip.appendChild(remove);
+        chipsContainer.appendChild(chip);
+
+        if (type === "genre") {
+            selectedGenres.set(value, text);
+        } else {
+            selectedRatings.set(value, text);
+        }
+
+        select.value = "";
+        filterMovies();
+    }
+
+    async function filterMovies() {
+        const search = document.getElementById("searchBox").value;
+
+        const query = new URLSearchParams();
+        if (search) query.append("search", search);
+
+        selectedGenres.forEach((_, id) => query.append("genreIds", id));
+        selectedRatings.forEach((_, id) => query.append("ratingIds", id));
+
+        const response = await fetch(`/Movies/FilterMovies?${query.toString()}`);
+        const html = await response.text();
+        document.getElementById("moviesContainer").innerHTML = html;
+    }
+</script>

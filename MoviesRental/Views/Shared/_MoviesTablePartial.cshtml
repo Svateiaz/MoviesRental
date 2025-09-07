@@ -1,0 +1,32 @@
+﻿@model IEnumerable<dynamic>
+
+<table class="table table-striped table-hover shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Id</th>
+            <th>Title</th>
+            <th>Total Copies</th>
+            <th>Available Copies</th>
+            <th>Rented Copies</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Id</td>
+                <td>@m.Title</td>
+                <td>@m.TotalCopies</td>
+                <td>@m.AvailableCopies</td>
+                <td>@m.RentedCopies</td>
+                <td>
+                    <a asp-action="EditMovie" asp-route-id="@m.Id" class="btn btn-sm btn-primary me-1">Edit</a>
+                    <form asp-action="DeleteMovie" asp-route-id="@m.Id" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,23 @@
+﻿@model IEnumerable<MoviesRental.Models.Movie>
+
+
+<div class="row g-4">
+    @foreach (var movie in Model)
+    {
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm">
+                <img src="@movie.PosterPath" class="card-img-top" alt="@movie.Title" />
+                <div class="card-body text-center">
+                    <h5 class="card-title">
+                        <a asp-controller="Movies" asp-action="Details" asp-route-id="@movie.Id" class="text-decoration-none">
+                            @movie.Title
+                        </a>
+                    </h5>
+                    <p class="mb-1">Available: @movie.AvailableCopies</p>
+                    <p class="mb-1">Genres: @string.Join(", ", movie.MovieGenres.Select(mg => mg.Genre.GenreName))</p>
+                    <p class="mb-0">Rating: @(movie.Rating?.RatingName ?? "N/A")</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

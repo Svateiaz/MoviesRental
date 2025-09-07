@@ -1,0 +1,75 @@
+﻿@model IEnumerable<MoviesRental.Models.User>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<MoviesRental.Models.User> UserManager
+@{
+    var currentUserId = UserManager.GetUserId(User);
+}
+
+
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">User Management</h2>
+    <div class="mb-3">
+        <label for="userSearchBox">Search by Username or Email</label>
+        <input type="text" id="userSearchBox" placeholder="Type username or email..." onkeyup="filterUsers()" class="form-control" />
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.Name</td>
+                        <td>@user.UserName</td>
+                        <td>@user.Email</td>
+                        <td>@string.Join(", ", (await UserManager.GetRolesAsync(user)))</td>
+                        <td>
+                            @if (user.Id != currentUserId)
+                            {
+                                var roles = await UserManager.GetRolesAsync(user);
+                                bool isAdmin = roles.Contains("Admin");
+
+                                if (!isAdmin)
+                                {
+                                    <form asp-action="MakeAdmin" method="post" style="display:inline">
+                                        <input type="hidden" name="userId" value="@user.Id" />
+                                        <button class="btn btn-success btn-sm" type="submit">Make Admin</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="RemoveAdmin" method="post" style="display:inline">
+                                        <input type="hidden" name="userId" value="@user.Id" />
+                                        <button class="btn btn-danger btn-sm" type="submit">Remove Admin</button>
+                                    </form>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const allRows = Array.from(document.querySelectorAll("table tbody tr"));
+
+    function filterUsers() {
+        const query = document.getElementById("userSearchBox").value.toLowerCase();
+        allRows.forEach(row => {
+            const username = row.cells[0].textContent.toLowerCase();
+            const email = row.cells[1].textContent.toLowerCase();
+            row.style.display = username.includes(query) || email.includes(query) ? "" : "none";
+        });
+    }
+</script>

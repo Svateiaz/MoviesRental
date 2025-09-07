@@ -1,0 +1,109 @@
+﻿@model MoviesRental.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var cartItems = Model.CartItems;
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Checkout</h2>
+
+    <form asp-action="Checkout" method="post">
+        <div class="mb-4">
+            <h4>Rental Duration</h4>
+            <input asp-for="NumberOfDays" type="number" min="1" class="form-control w-25" id="NumberOfDays" />
+        </div>
+
+        <div class="mb-4">
+            <h4>Address</h4>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Address.Street" class="form-label"></label>
+                    <input asp-for="Address.Street" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Address.City" class="form-label"></label>
+                    <input asp-for="Address.City" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Address.County" class="form-label"></label>
+                    <input asp-for="Address.County" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Address.ZipCode" class="form-label"></label>
+                    <input asp-for="Address.ZipCode" class="form-control" />
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h4>Payment</h4>
+            <input asp-for="Payment.CardNumber" class="form-control w-50" />
+        </div>
+
+        <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" asp-for="RememberInfo" id="RememberInfo" />
+            <label class="form-check-label" for="RememberInfo">Remember my info for next time</label>
+        </div>
+
+        <h4>Cart Summary</h4>
+        <table class="table table-striped table-hover shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Movie</th>
+                    <th>Price per Day</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in cartItems)
+                {
+                    <tr data-price="@item.Movie.PricePerDay" data-quantity="@item.Quantity">
+                        <td>@item.Movie.Title</td>
+                        <td>@item.Movie.PricePerDay.ToString("C")</td>
+                        <td>@item.Quantity</td>
+                        <td class="subtotal">@((item.Movie.PricePerDay * item.Quantity * Model.NumberOfDays).ToString("C"))</td>
+                    </tr>
+                }
+
+                <tr>
+                    <td colspan="4" class="fst-italic text-secondary">
+                        *Return your movies on the same day and enjoy an exclusive 50% discount!
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="fst-italic text-secondary">
+                        **Rental fees are based on selected days. Early returns pay only for used days; late returns incur 10% daily fee.
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="3">Total</th>
+                    <th id="TotalPrice">@cartItems.Sum(c => c.Movie.PricePerDay * c.Quantity * Model.NumberOfDays).ToString("C")</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <button type="submit" class="btn btn-success btn-lg w-100">Place Order</button>
+    </form>
+</div>
+
+<script>
+    const numberInput = document.getElementById("NumberOfDays");
+    const totalCell = document.getElementById("TotalPrice");
+    const rows = document.querySelectorAll("tr[data-price]");
+
+    numberInput.addEventListener("input", () => {
+        let days = parseInt(numberInput.value) || 1;
+        let total = 0;
+        rows.forEach(row => {
+            const price = parseFloat(row.dataset.price);
+            const quantity = parseInt(row.dataset.quantity);
+            const subtotal = price * quantity * days;
+            row.querySelector(".subtotal").textContent = subtotal.toLocaleString("en-US", { style: "currency", currency: "USD" });
+            total += subtotal;
+        });
+        totalCell.textContent = total.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    });
+</script>

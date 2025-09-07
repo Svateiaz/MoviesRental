@@ -1,0 +1,41 @@
+﻿@model IEnumerable<MoviesRental.Models.Rental>
+
+<h2>Rental History</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Movie</th>
+            <th>Rented On</th>
+            <th>Due Date</th>
+            <th>Returned On</th>
+            <th>Status</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var rental in Model)
+            {
+                <tr>
+                    <td>@rental.Movie?.Title</td>
+                    <td>@rental.RentDate.ToString("g")</td>
+                    <td>@rental.DueDate.ToString("g")</td>
+                    <td>@(rental.ReturnedDate.HasValue ? rental.ReturnedDate.Value.ToString("g") : "-")</td>
+                    <td>@rental.Status</td>
+                    <td>@(rental.RentalPrice.HasValue ? rental.RentalPrice.Value.ToString("C") : "-")</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-center fst-italic">
+                    You have made no rentals yet. Explore our <a asp-controller="Movies" asp-action="Index">collection</a>.
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>

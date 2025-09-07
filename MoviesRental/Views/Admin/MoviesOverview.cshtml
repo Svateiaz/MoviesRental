@@ -1,0 +1,23 @@
+﻿@model IEnumerable<dynamic>
+
+<h2>Movies Overview</h2>
+<div class="mb-3">
+    <input type="text" id="searchId" placeholder="Movie ID" onkeyup="filterMovies()" />
+    <input type="text" id="searchTitle" placeholder="Movie Title" onkeyup="filterMovies()" />
+    <a asp-action="AddMovie" asp-controller="Admin" class="btn btn-success ms-2">Add Movie</a>
+</div>
+
+<div id="moviesTable">
+    @await Html.PartialAsync("_MoviesTablePartial", Model)
+</div>
+
+<script>
+    async function filterMovies() {
+        const movieId = document.getElementById("searchId").value;
+        const title = document.getElementById("searchTitle").value;
+
+        const response = await fetch(`/Admin/FilterMovies?movieId=${movieId}&title=${title}`);
+        const html = await response.text();
+        document.getElementById("moviesTable").innerHTML = html;
+    }
+</script>
